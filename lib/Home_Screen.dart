@@ -31,23 +31,22 @@ class _HomeScreenState extends State<HomeScreen> {
     const FavoritesTab(),
     const ProfileScreen(),
   ];
-  String? isLoadin;
-  int? oldunreadcount = 0;
-  Set<String> readNotifications = {};
-  int unreadCount = 0;
-  Timer? _timer;
-  bool _isFetching = false;
-  String? lastNotificationId;
-  final AudioPlayer player = AudioPlayer();
-  Future<void> fetchUnReadOnly() async {
+
+String? isLoadin;
+int? oldunreadcount = 0;
+Set<String> readNotifications = {};
+int unreadCount = 0;
+Timer? _timer;
+bool _isFetching = false;
+String? lastNotificationId;
+final AudioPlayer player = AudioPlayer();
+Future<void> fetchUnReadOnly() async {
     if (_isFetching) return;
     _isFetching = true;
     
-
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString("token") ?? "";
-
       final response = await http.get(
         Uri.parse(
           "https://beachflow-app-final-production.up.railway.app/api/notifications/my-notifications",
@@ -66,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }).length;
         });
         if (unreadCount > oldunreadcount!) {
-          await player.play(AssetSource('sounds/notification.mp3'));
+          await player.play(AssetSource('Sound/notification.mp3'));
         }
         oldunreadcount = unreadCount;
       }
@@ -77,13 +76,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> saveReadNotifications() async {
+Future<void> saveReadNotifications() async {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setStringList("read_ids", readNotifications.toList());
   }
 
-  Future<void> loadReadNotifications() async {
+Future<void> loadReadNotifications() async {
     final prefs = await SharedPreferences.getInstance();
 
     final saved = prefs.getStringList("read_ids") ?? [];
@@ -93,8 +92,8 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
  
-  @override
-  void initState() {
+@override
+void initState() {
     super.initState();
     checklogin();
     loadReadNotifications();
@@ -104,13 +103,13 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  @override
-  void dispose() {
+@override
+void dispose() {
     _timer?.cancel();
     super.dispose();
   }
 
-  Future<void> checklogin() async {
+Future<void> checklogin() async {
     final prefs = await SharedPreferences.getInstance();
     String? token = prefs.getString('token');
     setState(() {
@@ -120,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
 
-  void _onItemTapped(int index, BuildContext context) async {
+void _onItemTapped(int index, BuildContext context) async {
     if (index == 3) {
       if (isLoadin != null) {
         setState(() {
@@ -139,8 +138,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+@override
+Widget build(BuildContext context) {
     print(isLoadin);
     return MaterialApp(
       locale: const Locale('ar'),

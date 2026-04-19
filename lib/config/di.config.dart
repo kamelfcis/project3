@@ -306,7 +306,7 @@ extension GetItInjectableX on _i174.GetIt {
         getNotificationsUseCase: gh<_i745.GetNotificationsUseCase>(),
       ),
     );
-   
+    
     gh.factory<_i883.ProfileViewModel>(
       () => _i883.ProfileViewModel(
         getProfileUseCase: gh<_i673.GetProfileUseCase>(),

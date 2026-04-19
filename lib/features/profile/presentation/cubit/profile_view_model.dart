@@ -7,6 +7,7 @@ import 'package:por2/core/app_errors.dart';
 import 'package:por2/domain/use_case/get_profile_use_case.dart';
 import 'package:por2/domain/use_case/update_profile_use_case.dart';
 import 'package:por2/features/profile/presentation/cubit/profile_states.dart';
+import 'package:por2/shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 @injectable
@@ -71,20 +72,13 @@ class ProfileViewModel extends Cubit<ProfileStates> {
     }
   }
 
-  Future<void> logout(BuildContext context) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
+  Future<void> logout() async {
+    await SharedPreferencesUtils.deleteToken(key: 'token');
+    final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isLoggedIn', false);
-    await prefs.remove('token');
     await prefs.remove('userName');
     await prefs.remove('userEmail');
-
-    // Return to home screen as a guest
-    if (context.mounted) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => const HomeScreen()),
-        (route) => false,
-      );
-    }
+    await prefs.remove('imageBase64');
+    emit(ProfileInitialState());
   }
 }

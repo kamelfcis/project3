@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:por2/Home_Screen.dart';
 import 'package:por2/auth_provider.dart';
+import 'package:por2/config/di.dart';
 import 'package:por2/onboarding.dart';
 import 'package:por2/api_server.dart';
 import 'package:por2/providerfov.dart';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  configureDependencies();
 
   final prefs = await SharedPreferences.getInstance();
   final bool showHome = prefs.getBool('showHome') ?? false;
@@ -19,12 +21,13 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => BeachProvider()),
         ChangeNotifierProvider(create: (_) => FavoriteProvider()),
-        ChangeNotifierProvider(create: (_)=> TopRatedBeachProvider()),
+        ChangeNotifierProvider(create: (_) => TopRatedBeachProvider()),
       ],
       child: MyApp(showHome: showHome),
     ),
   );
 }
+
 class MyApp extends StatefulWidget {
   final bool showHome;
   const MyApp({super.key, required this.showHome});
@@ -59,4 +62,3 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
-

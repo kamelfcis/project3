@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:por2/Home_Screen.dart';
 import 'package:por2/features/profile/presentation/cubit/profile_states.dart';
 import 'package:por2/features/profile/presentation/cubit/profile_view_model.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -57,18 +58,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return BlocProvider(
       create: (context) => GetIt.instance<ProfileViewModel>()..getProfile(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('الإعدادات')),
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: Center(child: Text('الإعدادات')),
+        ),
         body: BlocConsumer<ProfileViewModel, ProfileStates>(
           listener: (context, state) {
             if (state is ProfileUpdateSuccessState) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('تم تحديث البيانات بنجاح')),
+              if (!context.mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => HomeScreen()),
+                (route) => false,
               );
-              Navigator.pop(context, true);
             } else if (state is ProfileUpdateErrorState) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
             } else if (state is ProfileSuccessState) {
               _nameController.text = state.user.name ?? '';
             }
@@ -89,15 +94,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       child: ClipOval(
                         child: _imageBase64 != null
-                            ? Image.memory(base64Decode(_imageBase64!), fit: BoxFit.cover)
-                            : (state is ProfileSuccessState && state.user.profilePic != null)
-                                ? Image.network(
-                                    state.user.profilePic!,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) =>
-                                        const Icon(Icons.person, size: 50, color: Colors.grey),
-                                  )
-                                : const Icon(Icons.person, size: 50, color: Colors.grey),
+                            ? Image.memory(
+                                base64Decode(_imageBase64!),
+                                fit: BoxFit.cover,
+                              )
+                            : (state is ProfileSuccessState &&
+                                  state.user.profilePic != null)
+                            ? Image.network(
+                                state.user.profilePic!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const Icon(
+                                      Icons.person,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    ),
+                              )
+                            : const Icon(
+                                Icons.person,
+                                size: 50,
+                                color: Colors.grey,
+                              ),
                       ),
                     ),
                   ),
@@ -112,10 +129,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       : ElevatedButton(
                           onPressed: () {
                             if (_nameController.text.isNotEmpty) {
-                              context.read<ProfileViewModel>().updateProfile(_nameController.text);
+                              context.read<ProfileViewModel>().updateProfile(
+                                _nameController.text,
+                              );
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('يرجى إدخال الاسم')),
+                                const SnackBar(
+                                  content: Text('يرجى إدخال الاسم'),
+                                ),
                               );
                             }
                           },
@@ -130,4 +151,3 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 }
-

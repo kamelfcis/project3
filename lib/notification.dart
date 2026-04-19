@@ -1,9 +1,9 @@
 import 'dart:convert';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:por2/model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -16,10 +16,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
   List<AppNotification> notifications = [];
   bool isLoading = true;
   String? errorMessage;
+  
 
   final String apiUrl =
       "https://beachflow-app-final-production.up.railway.app/api/notifications/my-notifications";
-  Future<void> markAsReadLocally() async {
+Future<void> markAsReadLocally() async {
     final prefs = await SharedPreferences.getInstance();
 
     List<String> saved = prefs.getStringList("read_ids") ?? [];
@@ -34,13 +35,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   // 🔑 token
-  Future<String> getToken() async {
+Future<String> getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString("token") ?? "";
   }
 
   // 📥 fetch notifications
-  Future<void> loadNotifications() async {
+Future<void> loadNotifications() async {
     try {
       final token = await getToken();
 
@@ -56,7 +57,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
       if (response.statusCode == 200) {
         final List data = json.decode(response.body);
-        print(data);
+        
 
         if (!mounted) return;
 
@@ -90,12 +91,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   // 🕒 format date
-  String formatDate(String date) {
+String formatDate(String date) {
     final dt = DateTime.parse(date).toLocal();
     return "${dt.hour}:${dt.minute} ${dt.day}/${dt.month}";
   }
 
-  @override
+@override
   void initState() {
     super.initState();
     loadNotifications().then((_) {
@@ -103,7 +104,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     });
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("الإشعارات")),

@@ -17,8 +17,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:por2/shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -185,7 +183,7 @@ class _UserInfoCardState extends State<_UserInfoCard> {
   }
 
   Future<void> _loadLocalImage() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferencesUtils.getPreferences();
     if (mounted) {
       setState(() {
         _imageBase64 = prefs.getString('imageBase64');
@@ -402,7 +400,7 @@ class _LogoutButton extends StatelessWidget {
       ),
       child: ElevatedButton(
         onPressed: () async {
-          await context.read<ProfileViewModel>().logout(context);
+          await context.read<ProfileViewModel>().logout();
           if (context.mounted) {
             Navigator.pushAndRemoveUntil(
               context,

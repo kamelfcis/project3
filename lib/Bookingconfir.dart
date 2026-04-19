@@ -62,7 +62,8 @@ class _BookingConfirmationState extends State<BookingConfirmation> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => PaymentWebView(url: paymentUrl,bookingid:widget.bookingId),
+              builder: (context) =>
+                  PaymentWebView(url: paymentUrl, bookingid: widget.bookingId),
             ),
           );
         } else {
@@ -71,14 +72,14 @@ class _BookingConfirmationState extends State<BookingConfirmation> {
           );
         }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("خطأ: ${response.body}")),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("خطأ: ${response.body}")));
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("فشل الاتصال بالسيرفر ❌")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("فشل الاتصال بالسيرفر ❌")));
     }
 
     setState(() {
@@ -130,12 +131,16 @@ class _BookingConfirmationState extends State<BookingConfirmation> {
                     ),
                     const SizedBox(height: 12),
                     _buildInfoRow(
-                        Icons.people_outline, 'الضيوف', '${widget.numguest}'),
+                      Icons.people_outline,
+                      'الضيوف',
+                      '${widget.numguest}',
+                    ),
 
                     const Divider(height: 30, thickness: 1),
 
                     const Text(
-                      'الإضافات',style: TextStyle(
+                      'الإضافات',
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -213,8 +218,7 @@ class _BookingConfirmationState extends State<BookingConfirmation> {
                         )
                       : const Text(
                           'الاستمرار في الدفع',
-                          style:
-                              TextStyle(fontSize: 18, color: Colors.white),
+                          style: TextStyle(fontSize: 18, color: Colors.white),
                         ),
                 ),
               ),
@@ -239,8 +243,7 @@ class _BookingConfirmationState extends State<BookingConfirmation> {
             ),
             Text(
               value,
-              style:
-                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
             ),
           ],
         ),
@@ -254,9 +257,11 @@ class _BookingConfirmationState extends State<BookingConfirmation> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(color: Colors.black87, fontSize: 15)),
-          Text(price,style: const TextStyle(fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.black87, fontSize: 15),
+          ),
+          Text(price, style: const TextStyle(fontWeight: FontWeight.w500)),
         ],
       ),
     );
