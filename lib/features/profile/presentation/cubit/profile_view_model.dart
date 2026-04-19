@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:por2/Home_Screen.dart';
 import 'package:por2/core/app_errors.dart';
+import 'package:por2/domain/entities/response/user.dart';
 import 'package:por2/domain/use_case/get_profile_use_case.dart';
 import 'package:por2/domain/use_case/update_profile_use_case.dart';
 import 'package:por2/features/profile/presentation/cubit/profile_states.dart';
@@ -32,6 +33,7 @@ class ProfileViewModel extends Cubit<ProfileStates> {
       }
 
       final user = await getProfileUseCase.invoke('Bearer $token');
+      await _cacheUserPrefs(user);
       emit(ProfileSuccessState(user: user));
     } on AppErrors catch (e) {
       emit(ProfileErrorState(message: e.errorMessage));
@@ -56,10 +58,8 @@ class ProfileViewModel extends Cubit<ProfileStates> {
       }
 
       final user = await updateProfileUseCase.invoke('Bearer $token', newName);
+      await _cacheUserPrefs(user);
       emit(ProfileUpdateSuccessState(user: user));
-
-      // Update local cache if needed or trigger a re-fetch
-      // For now, SuccessState carries the updated user
     } on AppErrors catch (e) {
       emit(ProfileUpdateErrorState(message: e.errorMessage));
     } on DioException catch (e) {
@@ -79,6 +79,25 @@ class ProfileViewModel extends Cubit<ProfileStates> {
     await prefs.remove('userName');
     await prefs.remove('userEmail');
     await prefs.remove('imageBase64');
+    await prefs.remove('profilePicUrl');
     emit(ProfileInitialState());
+  }
+
+  Future<void> _cacheUserPrefs(User user) async {
+    final prefs = await SharedPreferences.getInstance();
+    final name = user.name;
+    if (name != null && name.isNotEmpty) {
+      await prefs.setString('userName', name);
+    }
+    final email = user.email;
+    if (email != null && email.isNotEmpty) {
+      await prefs.setString('userEmail', email);
+    }
+    final pic = user.profilePic;
+    if (pic != null && pic.isNotEmpty) {
+      await prefs.setString('profilePicUrl', pic);
+    } else {
+      await prefs.remove('profilePicUrl');
+    }
   }
 }

@@ -40,6 +40,19 @@ Timer? _timer;
 bool _isFetching = false;
 String? lastNotificationId;
 final AudioPlayer player = AudioPlayer();
+String? _headerImageBase64;
+String? _headerProfilePicUrl;
+String _headerUserName = 'مسافر';
+
+Future<void> _loadHeaderUserPrefs() async {
+  final prefs = await SharedPreferences.getInstance();
+  if (!mounted) return;
+  setState(() {
+    _headerImageBase64 = prefs.getString('imageBase64');
+    _headerProfilePicUrl = prefs.getString('profilePicUrl');
+    _headerUserName = prefs.getString('userName') ?? 'مسافر';
+  });
+}
 Future<void> fetchUnReadOnly() async {
     if (_isFetching) return;
     _isFetching = true;
@@ -96,6 +109,7 @@ Future<void> loadReadNotifications() async {
 void initState() {
     super.initState();
     checklogin();
+    _loadHeaderUserPrefs();
     loadReadNotifications();
     fetchUnReadOnly();
     _timer = Timer.periodic(const Duration(seconds: 10), (timer) {
@@ -135,6 +149,9 @@ void _onItemTapped(int index, BuildContext context) async {
       setState(() {
         _selectedIndex = index;
       });
+      if (index == 0) {
+        _loadHeaderUserPrefs();
+      }
     }
   }
 
@@ -154,17 +171,48 @@ Widget build(BuildContext context) {
                       centerTitle: false,
                       title: Row(
                         children: [
-                          CircleAvatar(
-                            radius: 18,
-                            backgroundImage: NetworkImage(
-                              "https://i.pravatar.cc/300",
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.grey.shade200,
+                            ),
+                            child: ClipOval(
+                              child: _headerImageBase64 != null
+                                  ? Image.memory(
+                                      base64Decode(_headerImageBase64!),
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (context, error, stackTrace) =>
+                                          const Icon(Icons.person, size: 22, color: Colors.grey),
+                                    )
+                                  : (_headerProfilePicUrl != null &&
+                                          _headerProfilePicUrl!.isNotEmpty)
+                                      ? Image.network(
+                                          _headerProfilePicUrl!,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (context, error, stackTrace) =>
+                                              const Icon(Icons.person, size: 22, color: Colors.grey),
+                                          loadingBuilder: (context, child, loadingProgress) {
+                                            if (loadingProgress == null) return child;
+                                            return const Center(
+                                              child: SizedBox(
+                                                width: 18,
+                                                height: 18,
+                                                child: CircularProgressIndicator(strokeWidth: 2),
+                                              ),
+                                            );
+                                          },
+                                        )
+                                      : const Icon(Icons.person, size: 22, color: Colors.grey),
                             ),
                           ),
                           SizedBox(width: 10),
                           Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "صبرى",
+                                _headerUserName,
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
